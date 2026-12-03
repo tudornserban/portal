@@ -1,0 +1,74 @@
+schema_version: 2
+project_id: portal
+project_name: "GameSeeds Portal"
+project_type: library
+maturity_tier: T1
+stack: ["python3", "static-html", "nginx", "rsync"]
+specs_dir: "docs"
+
+protected_write_prefixes:
+  - "external/AgentWorkflowAdaptations"
+  - "www/"
+  - ".env"
+  - ".env.local"
+
+review_invariants:
+  - "manifest_schema_valid"
+  - "generated_www_not_hand_edited"
+  - "scope_respected"
+  - "deploy_docs_accurate"
+
+high_confirmation_paths:
+  - "data/manifest.json"
+  - "tools/generate_site.py"
+  - "tools/deploy-portal-production.sh"
+  - "deploy/nginx-ip-portal-default.conf.example"
+
+verification_commands:
+  build: "python3 tools/generate_site.py"
+
+flags:
+  GIT_ENABLED: true
+  GIT_REQUIRE_FEATURE_BRANCH: true
+  GIT_MR_ON_PUSH: true
+  GIT_CHAIN_BRANCH_ALLOWED: true
+  MAX_DEBUG_RETRIES: 3
+  MAX_REVIEW_RETRIES: 2
+  AUTO_ESCALATE_MODEL_TIER: true
+  STRICT_HANDOFF_VALIDATION: true
+  STRICT_ACCESS_CAN_WRITE: false
+
+git:
+  host: github
+  remote: github
+  target_branch: main
+  mr_mode: gh_cli
+  require_feature_branch: true
+  chain_branch_allowed: true
+
+knowledge_index:
+  enabled: false
+
+preference_memory:
+  enabled: true
+  mcp_server: "memory"
+  auto_resolve_confidence_threshold: 0.85
+  escalate_domains: ["security", "destructive_git"]
+
+asset_profile:
+  manifest_path: "docs/art/asset-manifest.yaml"
+  art_bible_path: null
+  universe_canon_ref: "rational-insanity"
+  engine: "static-html"
+  preferred_formats:
+    image: "png"
+    vector: "svg"
+    font: "woff2"
+  style_pillars:
+    - "lo-fi Rational Insanity catalog aesthetic"
+    - "amber and teal accent contrast on dark grain background"
+    - "DM Mono typography with readable game card hierarchy"
+  allowed_licenses: ["CC0", "MIT", "OFL", "CC-BY-4.0", "Royalty-Free Commercial"]
+  disallowed_licenses: ["CC-BY-NC", "CC-BY-SA", "Engine-Locked-Other"]
+  budget_posture: "zero_cost_first"
+  custom_asset_classes: ["portal_favicon", "game_card_heroes", "social_og_images"]
