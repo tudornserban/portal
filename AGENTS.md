@@ -1,0 +1,52 @@
+# AGENTS.md — GameSeeds Portal (Static Catalog)
+
+IDE-agnostic operating instructions for all AI agents (Antigravity, Claude Code, Codex, Cursor, Windsurf, CLI runners).
+
+## Personal memory (MCP server "memory")
+
+You have access to Tudor's personal memory through the `memory` MCP server. Use it like this:
+
+1. At the start of each new task or conversation, call `memory_core` once and follow any instructions it returns. They are Tudor's standing preferences.
+2. Before making a choice that depends on Tudor's preferences, setup, projects, tools, or past decisions, call `memory_search` with a short natural-language query. Use `memory_get` for a specific fact ID.
+3. When you learn something durable about Tudor that would still be true in a month (a preference, an instruction, a decision, a tool or project fact), call `memory_propose` with:
+   - one atomic statement in English, in the third person ("Tudor prefers ..."), under 280 characters
+   - the right `store`, `kind`, `scope`, `topic` and, when it replaces something, a `slot` or `target_fact_id` with `action: "update"`
+   - `confidence`: 0.9+ if Tudor said it explicitly, 0.6–0.8 if strongly implied, below 0.6 if it's a guess
+   - `evidence`: a short quote or a description of where it came from
+4. Don't propose temporary task details, secrets, tokens, passwords, or anything about other people's health.
+5. If Tudor corrects a remembered fact, propose an update or a retraction that points to the old fact's ID.
+6. Never claim something was remembered until `memory_propose` returns a proposal ID. The curator merges proposals later.
+
+## Shared V2 Workflow Engine
+
+This repository consumes the canonical V2 workflow engine from `AgentWorkflowAdaptations` (resolved via `AGENT_WORKFLOW_ROOT` → `external/AgentWorkflowAdaptations` → `../../AgentWorkflowAdaptations` → `../AgentWorkflowAdaptations`) and configures project-specific rules in [`workflow/project.yaml`](workflow/project.yaml).
+
+- Run workflow commands via `python3 scripts/workflow.py <subcommand>` (e.g., `check-project`, `state dry-run`, `validate`, `kb-index`, `git-mr check`).
+- Follow the 6+2 FSM (`PREFLIGHT → SPEC_READY → IMPLEMENTING → VERIFYING → REVIEWING → FEATURE_READY`, with `DEBUGGING` / `ESCALATED`).
+- **Lightweight tasks** (single-file doc/typo/config fixes outside protected/high-confirmation paths) may bypass full FSM ceremony while still running relevant checks and honoring Git safety flags.
+- **Honesty rules:** Never fabricate token/cost telemetry; omit unmeasured fields. Never self-approve reviews; report unrun checks honestly.
+
+## Golden Architectural Rules (Portal)
+
+1. **Manifest is source of truth:** Edit `data/manifest.json` (or the generator), not hand-edited HTML under `www/`, except emergency production hotfixes — then backport to the manifest/generator.
+2. **Build before deploy:** Run `python3 tools/generate_site.py` to refresh `www/` from `data/manifest.json` and `templates/assets/portal.css`.
+3. **Infra hand-off:** Paths, nginx layout, manifest schema, and deploy commands live in [`docs/PORTAL_AND_PAGES.md`](docs/PORTAL_AND_PAGES.md). Keep them accurate when URLs or rsync targets change.
+4. **Protected trees:** Never modify `external/AgentWorkflowAdaptations` or treat generated `www/` as the editable source tree during normal feature work.
+5. **GitHub canonical:** Use the `github` remote (`tudornserban/portal`) for PRs; GitLab `origin` may remain as an optional mirror.
+6. Honor `GIT_ENABLED` (env + global `AgentWorkflowAdaptations/workflow-flags.yaml` + `workflow/project.yaml:flags`) before any mutating Git command.
+
+## Direct Asset Planning Access (`asset-planner`)
+
+When addressed as `asset-planner` — or asked about this game's asset needs, missing assets, or whether an external asset/bundle is usable — adopt the upstream `asset-planner` role immediately (docs-only, outside the 6+2 coding loop) by loading:
+
+1. `<workflow_root>/workflow/agents/asset-planner.md`
+2. `<repo>/workflow/agents/asset-planner.md` (if present)
+3. `<repo>/workflow/project.yaml` (`asset_profile`) + `art_bible_path` (if present)
+4. `<repo>/docs/art/asset-manifest.yaml` (if present)
+5. Relevant on-demand skill(s) from `<workflow_root>/skills/`: `asset-needs-cataloging` and/or `asset-sourcing-and-vetting`
+6. Personal memory via `memory` MCP (`memory_core`, `memory_search`, `taste_profile("VIS")` / `taste_profile("AUDIO")`)
+
+Example direct chat triggers:
+- *"As `asset-planner`, audit our design docs and update `docs/art/asset-manifest.yaml`."*
+- *"As `asset-planner`, what assets are we still missing for M1 (Vertical Slice)?"*
+- *"As `asset-planner`, is this asset/bundle usable in our project? [URL / pack description / local folder]"*

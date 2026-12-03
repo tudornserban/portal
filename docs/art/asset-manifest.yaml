@@ -1,0 +1,147 @@
+# Living portal branding & catalog art manifest (V1)
+# Keep strings single-line (no YAML | or > block scalars) so workflow/config_loader.py parses cleanly.
+schema_version: 1
+project_id: portal
+project_name: "GameSeeds Portal"
+universe: rational-insanity
+updated_at: "2026-12-03T19:35:00Z"
+target_milestone: M1
+assets:
+  - id: "portal:font_shader_misc:favicon-set"
+    name: "Site Favicon and Touch Icons"
+    asset_class: "portal_favicon"
+    medium: "font_shader_misc"
+    milestone_tier: "M0"
+    status: "missing"
+    quantity: 1
+    summary: "Multi-size favicon and apple-touch-icon set matching amber/teal portal palette on dark background."
+    characteristics:
+      format: "PNG + ICO + SVG source"
+      dimensions_or_budget: "16/32/180/512 px variants"
+      engine_notes: "Static HTML link tags in generated index pages"
+      accessibility_notes: "Readable at 16px on dark UI chrome"
+    style:
+      palette_mood: "Amber spark on grainy charcoal"
+      style_tags: ["minimal", "catalog", "rational-insanity"]
+      reference_paths: ["templates/assets/portal.css", "docs/PORTAL_AND_PAGES.md"]
+      permanence_scope: "universe"
+      permanence_ref: "rational-insanity"
+    tier0_fallback: "Inline SVG favicon generated from CSS variables (--amber, --bg)"
+    generation_options:
+      - lane: "tier0_procedural"
+        feasibility: "high"
+        estimated_cost_usd: "$0"
+        estimated_effort: "0.5h"
+        consistency_risk: "low"
+        notes: "Export simple geometric mark from Figma or SVG until final brand lock."
+    ready_made_candidates: []
+    selected_lane: null
+    repo_paths: []
+    provenance: null
+    tags: ["branding", "favicon", "m0"]
+    feature_refs: ["docs/PORTAL_AND_PAGES.md"]
+
+  - id: "portal:gui_hud:shared-portal-theme"
+    name: "Shared Portal CSS Theme"
+    asset_class: "portal_theme"
+    medium: "gui_hud"
+    milestone_tier: "M0"
+    status: "ready"
+    quantity: 1
+    summary: "Dark grain portal shell with amber/teal accents and DM Mono typography for index and project pages."
+    characteristics:
+      format: "CSS custom properties + component classes"
+      dimensions_or_budget: "Single shared stylesheet"
+      engine_notes: "Copied from templates/assets/portal.css into www/assets/ on generate_site.py"
+    style:
+      palette_mood: "Lo-fi static zone catalog"
+      style_tags: ["dm-mono", "grain", "amber-teal"]
+      reference_paths: ["templates/assets/portal.css"]
+      permanence_scope: "game"
+      permanence_ref: null
+    tier0_fallback: "Existing templates/assets/portal.css (current production theme)"
+    generation_options: []
+    ready_made_candidates: []
+    selected_lane: "tier0_procedural"
+    repo_paths: ["templates/assets/portal.css", "www/assets/portal.css"]
+    provenance:
+      source: "in_repo"
+      license: "MIT"
+      attribution_required: false
+      credit_text: null
+      cleared_at: "2026-12-03T19:35:00Z"
+    tags: ["css", "theme", "m0"]
+    feature_refs: ["tools/generate_site.py"]
+
+  - id: "portal:2d_illustration:game-card-hero-placeholders"
+    name: "Per-Game Card Hero Illustrations"
+    asset_class: "game_card_heroes"
+    medium: "2d_illustration"
+    milestone_tier: "M1"
+    status: "missing"
+    quantity: 8
+    summary: "Distinct hero illustrations or key art crops for each manifest project card on the portal index."
+    characteristics:
+      format: "WebP or PNG, sRGB"
+      dimensions_or_budget: "~800x450 hero crop, under 200 KB each"
+      engine_notes: "Referenced from manifest-driven project pages when art URLs are wired"
+      accessibility_notes: "Silhouette readable at card thumbnail size"
+    style:
+      palette_mood: "Shared universe tone with per-title accent"
+      style_tags: ["catalog", "card-art", "rational-insanity"]
+      reference_paths: ["data/manifest.json", "docs/PORTAL_AND_PAGES.md"]
+      permanence_scope: "universe"
+      permanence_ref: "rational-insanity"
+    tier0_fallback: "CSS gradient placeholders using per-project accent (amber/teal) until art ships"
+    generation_options:
+      - lane: "local_open_weight"
+        feasibility: "medium"
+        estimated_cost_usd: "$0 (local GPU)"
+        estimated_effort: "4-8h"
+        consistency_risk: "medium"
+        notes: "Batch LoRA or style-locked passes per game; normalize crops."
+      - lane: "ready_made_store"
+        feasibility: "low"
+        estimated_cost_usd: "$0-$40"
+        estimated_effort: "2-4h"
+        consistency_risk: "high"
+        notes: "Hard to match unified universe look across eight titles."
+    ready_made_candidates: []
+    selected_lane: null
+    repo_paths: []
+    provenance: null
+    tags: ["cards", "marketing", "m1"]
+    feature_refs: ["data/manifest.json"]
+
+  - id: "portal:2d_illustration:social-og-default"
+    name: "Default Open Graph Preview Image"
+    asset_class: "social_og_images"
+    medium: "2d_illustration"
+    milestone_tier: "M2"
+    status: "missing"
+    quantity: 1
+    summary: "1200x630 OG image for GameSeeds portal link previews (index and fallback project pages)."
+    characteristics:
+      format: "PNG or JPEG, sRGB"
+      dimensions_or_budget: "1200x630 px"
+      engine_notes: "Static file under www/assets/ referenced from generated meta tags when implemented"
+    style:
+      palette_mood: "Rational Insanity static zone tagline"
+      style_tags: ["og-image", "social", "catalog"]
+      reference_paths: ["data/manifest.json"]
+      permanence_scope: "universe"
+      permanence_ref: "rational-insanity"
+    tier0_fallback: "Solid dark field with site title text rendered via ImageMagick or similar"
+    generation_options:
+      - lane: "cloud_ai_api"
+        feasibility: "high"
+        estimated_cost_usd: "$1-$5"
+        estimated_effort: "1h"
+        consistency_risk: "low"
+        notes: "Single wide banner; reuse portal palette tokens."
+    ready_made_candidates: []
+    selected_lane: null
+    repo_paths: []
+    provenance: null
+    tags: ["og", "social", "m2"]
+    feature_refs: ["docs/PORTAL_AND_PAGES.md"]
